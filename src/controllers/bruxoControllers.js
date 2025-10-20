@@ -1,4 +1,4 @@
-import * as BruxosModel from './../models/bruxosModel.js'
+import * as bruxosModel from './../models/bruxosModel.js'
 
 export const listarTodos = async (req, res) => {
     try{
@@ -28,7 +28,7 @@ export const listarTodos = async (req, res) => {
 export const listarUm = async (req, res) => {
     try {
         const id = parseInt(req.params.id);
-        const bruxo = await BruxosModel.encontreUm(id);
+        const bruxo = await bruxosModel.encontreUm(id);
 
         if (!bruxo) {
             return res.status(404).json({
@@ -39,7 +39,7 @@ export const listarUm = async (req, res) => {
         }
 
         res.status(200).json({
-            message:'Buxo não encontrado',
+            message:'Buxo encontrado',
             bruxo
         })
 
