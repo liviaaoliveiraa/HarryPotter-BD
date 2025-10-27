@@ -51,3 +51,102 @@ export const listarUm = async (req, res) => {
         })
     }
 }
+
+export const criar = async (req, res) => {
+    try {
+        const { nome, casa, patrono, varinha, anoMatricula} = req.body;
+
+        const data = req.body;
+
+        const camposObrigatorios = ['nome', 'casa', 'varinha', 'anoMatricula'];
+
+const faltando = camposObrigatorios.filter(campo => !data[campo]);
+
+if (faltando.length > 0) {
+  return res.status(400).json({
+    erro: `Os seguintes campos são obrigatórios: ${faltando.join(', ')}.`
+  });
+}
+
+const novoBruxo = await bruxosModel.criar(req.body)
+
+res.status(201).json({
+    mensagem:'Bruxo criado com sucesso',
+    bruxo: novoBruxo
+})
+
+    }catch (error) {
+        res.status(500).json({
+            erro: 'Erro ao criar bruxo',
+            detalhes:error.message
+        })
+    }
+}
+
+export const deletar = async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+
+        const bruxoExiste = await bruxosModel.encontreUm(id);
+
+        if (!bruxoExiste) {
+            return res.status(404).json({
+                erro: 'Bruxo não econtrado com esse id',
+                id: id
+            })
+        }
+
+        await bruxosModel.deletar(id);
+
+        res.status(200).json({
+            mensagem: ' Bruxo apagado com sucesso!',
+            bruxoRemovido: bruxoExiste
+        })
+
+    }catch (error) {
+        res.status(500).json({
+            erro: ' Erro ao apagar o bruxo!',
+            detalhes: error.message
+        })
+    }
+}
+
+export const atualizar = async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const dados = req.body;
+  
+      const bruxoExiste = await bruxosModel.encontreUm(id);
+  
+      if (!bruxoExiste) {
+        return res.status(404).json({
+          erro: 'Bruxo não existe',
+          id: id
+        });
+      }
+  
+      if (dados.casa) {
+        const casasValidas = ['Grifinória', 'Sonserina', 'Corvinal', 'Lufa-Lufa'];
+        if (!casasValidas.includes(dados.casa)) {
+          return res.status(400).json({
+            erro: 'Casa inválida! O Chapéu Seletor só reconhece as 4 casas',
+            casasValidas
+          });
+        }
+      }
+  
+      const bruxoAtualizado = await bruxosModel.atualizar(id, dados);
+  
+      res.status(200).json({
+        mensagem: 'Bruxo atualizado com sucesso!',
+        bruxo: bruxoAtualizado
+      });
+  
+    } catch (error) {
+      res.status(500).json({
+        erro: 'Erro ao atualizar o bruxo!',
+        detalhes: error.message
+      });
+    }
+  };
+  
